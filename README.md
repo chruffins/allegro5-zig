@@ -21,7 +21,8 @@ primitives (`al_draw_soft_line`, `al_draw_soft_triangle`).
 
 ## Requirements
 
-- Zig 0.16/0.17 (the project pins `0.16.0`; `build.zig` uses the newer module API)
+- **Zig 0.16.0** (pinned via `.zigversion` for `zigt`/`zvm`/`zigup` users). Verified to build
+  on both stable 0.16.0 and 0.17-dev snapshots.
 - Allegro 5 development libraries (apt: `liballegro5-dev`, `liballegro-image5-dev`,
   `liballegro-audio5-dev`, `liballegro-acodec5-dev`, `liballegro-video5-dev`,
   `liballegro-dialog5-dev`, plus `primitives`, `font`, `ttf`)
