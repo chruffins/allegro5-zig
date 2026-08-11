@@ -1,31 +1,27 @@
 # allegro5-zig
 
-An **opinionated Zig wrapper** for the Allegro 5 game-programming library.
+A Zig wrapper for the Allegro 5 game-programming library.
 
-This is a from-scratch, near-complete binding of the Allegro 5 API (core plus
-all major addons), designed to be ergonomic and type-safe rather than a direct
-1:1 copy of the C API. It was written because `translate-c` output is unreadable
-and un-Zig-idiomatic; this wrapper gives you clean names, `!T` error handling,
-enums, and wrappers that manage the raw C handles for you.
+This is a near-complete binding of the Allegro 5 API (core plus
+all major addons), designed to take advantage of Zig's features rather than a
+1:1 copy of the C API. Should feel way better to use than raw `translate-c`.
 
 ## Status
 
-Covers **99%** of the 826 translated `al_*` functions. Every single wrapped
-function is compile-checked by a `std.testing.refAllDecls` guard, so the entire
-surface is verified against the real C bindings at build time (not lazily).
+Covers nearly all of the 826 translated `al_*` functions. Every single wrapped
+function is compile-checked by a `std.testing.refAllDecls` guard, so the wrapper
+gets tested against the C bindings at build time.
 
-The handful of intentionally-unwrapped functions are all C-variadic `printf`
-helpers (`al_draw_textf`, `al_fprintf`, `al_ustr_newf`, ...) — which have idiomatic
-`{f}`-format Zig equivalents here — and the exotic software-raster callback
+The few unwrapped functions are all variadic `printf`
+helpers (`al_draw_textf`, `al_fprintf`, `al_ustr_newf`, ...) which are made redundant by Zig's formatting,
+and the exotic software-raster callback
 primitives (`al_draw_soft_line`, `al_draw_soft_triangle`).
 
 ## Requirements
 
 - **Zig 0.16.0** (pinned via `.zigversion` for `zigt`/`zvm`/`zigup` users). Verified to build
   on both stable 0.16.0 and 0.17-dev snapshots.
-- Allegro 5 development libraries (apt: `liballegro5-dev`, `liballegro-image5-dev`,
-  `liballegro-audio5-dev`, `liballegro-acodec5-dev`, `liballegro-video5-dev`,
-  `liballegro-dialog5-dev`, plus `primitives`, `font`, `ttf`)
+- Allegro 5 development libraries (apt: `liballegro5-dev` + addons)
 
 ## Layout
 
@@ -128,13 +124,11 @@ zig build test     # same, then runs the headless smoke test binary
 ## Design conventions
 
 - **Ownership**: types wrapping a heap-allocated Allegro object (`Display`,
-  `Timer`, `Bitmap`, `Font`, `Sample`, ...) expose a `destroy()`; the raw C
-  pointer is accessible when you need it (e.g. `bmp.bmp`).
-- **Errors**: fallible ops return `!T` with a small named error set, or `?T`
+  `Timer`, `Bitmap`, `Font`, `Sample`, ...) expose a `destroy()`. The raw C
+  pointer is accessible if you need it (e.g. `bmp.bmp`).
+- **Errors**: failable functions return `!T` with a small named error set, or `?T`
   where `null` is the natural C failure idiom (e.g. `Bitmap.load`).
 - **Strings**: input C-strings use `[:0]const u8` and are passed via `.ptr`;
   output strings are `[:0]const u8` from `std.mem.span`.
 - **Enums**: integral enums (`KeyCode`, `RenderState`, colour primaries) are
-  real Zig enums; bit-flag bundles live in `struct`s of `pub const` values.
-- **No structural surprises**: this is a thin, faithful layer — not a game
-  engine — so the C API remains recognizable.
+  real Zig enums. Bit-flag bundles live in `struct`s of `pub const` values.
