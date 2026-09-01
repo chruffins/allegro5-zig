@@ -47,6 +47,9 @@ pub const EventType = enum(c_int) {
 
     drop = c.ALLEGRO_EVENT_DROP,
 
+    audio_stream_fragment = c.ALLEGRO_EVENT_AUDIO_STREAM_FRAGMENT,
+    audio_stream_finished = c.ALLEGRO_EVENT_AUDIO_STREAM_FINISHED,
+
     _,
 };
 
@@ -223,7 +226,7 @@ pub const JoystickEvent = struct {
 
 /// The keyboard fields of an event, if it is a key event.
 pub fn keyboard(event: Event) ?KeyboardEvent {
-    if (!isKeyEvent(event.type)) return null;
+    if (!isKeyEvent(@enumFromInt(event.type))) return null;
     return .{
         .keycode = @enumFromInt(event.keyboard.keycode),
         .unichar = @intCast(event.keyboard.unichar),
@@ -240,13 +243,13 @@ pub fn isKeyEvent(t: EventType) bool {
 }
 
 pub fn keycode(event: Event) ?KeyCode {
-    if (!isKeyEvent(event.type)) return null;
+    if (!isKeyEvent(@enumFromInt(event.type))) return null;
     return @enumFromInt(event.keyboard.keycode);
 }
 
 /// The mouse fields of an event, if it is a mouse event.
 pub fn mouse(event: Event) ?MouseEvent {
-    if (!isMouseEvent(event.type)) return null;
+    if (!isMouseEvent(@enumFromInt(event.type))) return null;
     return .{
         .x = event.mouse.x,
         .y = event.mouse.y,
@@ -269,7 +272,7 @@ pub fn isMouseEvent(t: EventType) bool {
 }
 
 pub fn display(event: Event) ?DisplayEvent {
-    if (!isDisplayEvent(event.type)) return null;
+    if (!isDisplayEvent(@enumFromInt(event.type))) return null;
     return .{
         .x = event.display.x,
         .y = event.display.y,
@@ -295,7 +298,7 @@ pub fn timer(event: Event) ?TimerEvent {
 }
 
 pub fn touch(event: Event) ?TouchEvent {
-    if (!isTouchEvent(event.type)) return null;
+    if (!isTouchEvent(@enumFromInt(event.type))) return null;
     return .{
         .id = event.touch.id,
         .x = event.touch.x,
@@ -320,6 +323,14 @@ pub fn joystick(event: Event) ?JoystickEvent {
         .axis = event.joystick.axis,
         .pos = event.joystick.pos,
         .button = event.joystick.button,
+    };
+}
+
+/// True for audio-stream lifecycle events (fragment available / stream finished).
+pub fn isAudioStreamEvent(t: EventType) bool {
+    return switch (t) {
+        .audio_stream_fragment, .audio_stream_finished => true,
+        else => false,
     };
 }
 
